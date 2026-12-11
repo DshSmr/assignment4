@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Record {{ rec_id }}
+  {% if copies.SQL and copies.NoSQL %}<span class="badge Both">Both databases</span>
+  {% elif copies.SQL %}<span class="badge SQL">SQL only</span>
+  {% else %}<span class="badge NoSQL">NoSQL only</span>{% endif %}
+  {% if copies.SQL and copies.NoSQL and not in_sync %}<span class="warn">copies differ, replication pending</span>{% endif %}
+</h2>
+<div class="cards">
+{% for db in ['SQL', 'NoSQL'] %}
+  {% set rec = copies[db] %}
+  <div class="card">
+    <h3><span class="badge {{ db }}">{{ db }}</span> {{ 'SQLite' if db == 'SQL' else nosql_label }}</h3>
+    {% if rec %}
+      <form method="post" action="{{ url_for('edit', rec_id=rec_id, db=db) }}">
+        <div class="fields">
+        {% for name, t in columns %}
+          <div><label class="f">{{ name }} ({{ t|lower }})</label>
+          <input name="{{ name }}" value="{{ '' if rec[name] is none else rec[name] }}"></div>
+        {% endfor %}
+        </div>
+        <p style="font-size:13px;color:#555">version {{ rec.rec_version }} &middot; changed {{ rec.rec_updated }}
+          &middot; {{ 'replicated (shared)' if rec.rec_shared else 'not replicated' }}</p>
+        <button>Save in {{ db }}</button>
+      </form>
+      <p>
+      <form class="inline" method="post" action="{{ url_for('delete', rec_id=rec_id, db=db) }}">
+        <button>Delete from {{ db }}{% if rec.rec_shared %} (and replicate){% endif %}</button>
+      </form>
+      {% if not rec.rec_shared %}
+      <form class="inline" method="post" action="{{ url_for('share', rec_id=rec_id, db=db) }}">
+        <button>Copy to {{ 'NoSQL' if db == 'SQL' else 'SQL' }} (store in both)</button>
+      </form>
+      {% endif %}
+      </p>
+    {% else %}
+      <p><i>Not stored in this database.</i></p>
+    {% endif %}
+  </div>
+{% endfor %}
+</div>
+{% if pending %}
+<form method="post" action="{{ url_for('run_replication') }}" style="margin-top:16px">
+  <input type="hidden" name="next" value="{{ url_for('record', rec_id=rec_id) }}">
+  <button>Run replication now ({{ pending }} pending)</button>
+</form>
+{% endif %}
+{% endblock %}

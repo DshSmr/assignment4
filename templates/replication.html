@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Replication</h2>
+<div class="cards">
+  <div class="card">
+    <h3>Mode</h3>
+    <form method="post" action="{{ url_for('set_mode') }}">
+      <label><input type="radio" name="mode" value="sync" {{ 'checked' if mode == 'sync' }}>
+        Synchronous: a change is copied to the other database immediately</label><br>
+      <label><input type="radio" name="mode" value="async" {{ 'checked' if mode == 'async' }}>
+        Asynchronous: changes wait in the log until replication runs</label><br><br>
+      <button>Save mode</button>
+    </form>
+  </div>
+  <div class="card">
+    <h3>Run</h3>
+    <p>Pending changes: <b>{{ pending }}</b></p>
+    <form method="post" action="{{ url_for('run_replication') }}"><button>Run replication now</button></form>
+  </div>
+  <div class="card">
+    <h3>Consistency check</h3>
+    <p>Records stored in both databases: <b>{{ shared }}</b></p>
+    {% if problems %}
+      <p class="warn">{{ problems|length }} record(s) differ:</p>
+      <ul>{% for rid, p in problems %}<li><a href="{{ url_for('record', rec_id=rid) }}">Record {{ rid }}</a>: {{ p }}</li>{% endfor %}</ul>
+    {% else %}
+      <p style="color:#2e7d32;font-weight:600">All copies are the same.</p>
+    {% endif %}
+  </div>
+</div>
+<h3>Replication log (last 50)</h3>
+<table>
+  <tr><th>#</th><th>Record</th><th>Operation</th><th>From</th><th>To</th><th>Version</th><th>Changed at</th><th>Status</th><th>Note</th></tr>
+  {% for e in log %}
+  <tr>
+    <td>{{ e.log_id }}</td><td><a href="{{ url_for('record', rec_id=e.rec_id) }}">{{ e.rec_id }}</a></td>
+    <td>{{ e.operation }}</td><td>{{ e.source }}</td><td>{{ e.target }}</td><td>{{ e.version }}</td>
+    <td>{{ e.changed_at }}</td><td>{{ e.status }}</td><td>{{ e.note or '' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+<form method="post" action="{{ url_for('reset') }}" style="margin-top:20px">
+  <button>Reload databases from the CSV (start over)</button>
+</form>
+{% endblock %}

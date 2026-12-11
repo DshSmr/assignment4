@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SQL + NoSQL data app</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f5f6f8; color: #222; }
+  header { background: #263238; color: #fff; padding: 12px 24px; display: flex; gap: 24px; align-items: center; }
+  header a { color: #fff; text-decoration: none; font-weight: 600; }
+  header .info { margin-left: auto; font-size: 13px; opacity: .85; }
+  main { padding: 20px 24px; }
+  table { border-collapse: collapse; background: #fff; width: 100%; font-size: 14px; }
+  th, td { border: 1px solid #dde; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { background: #eceff1; }
+  .badge { padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .SQL { background: #bbdefb; } .NoSQL { background: #c8e6c9; } .Both { background: #ffe0b2; }
+  .warn { color: #b71c1c; font-weight: 600; }
+  .flash { padding: 8px 12px; margin-bottom: 12px; border-radius: 4px; }
+  .flash.ok { background: #e8f5e9; } .flash.error { background: #ffebee; }
+  form.inline { display: inline; }
+  input, select, button { font-size: 14px; padding: 4px 8px; }
+  button { cursor: pointer; }
+  .cards { display: flex; gap: 20px; flex-wrap: wrap; }
+  .card { background: #fff; border: 1px solid #dde; padding: 14px; border-radius: 6px; min-width: 320px; flex: 1; }
+  .card h3 { margin-top: 0; }
+  .stats span { margin-right: 18px; }
+  td { white-space: nowrap; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+  .fields input { width: 95%; }
+  label.f { display: block; margin: 6px 0 2px; font-size: 13px; color: #555; }
+</style>
+</head>
+<body>
+<header>
+  <a href="{{ url_for('search') }}">Search</a>
+  <a href="{{ url_for('add') }}">Add record</a>
+  <a href="{{ url_for('replication') }}">Replication{% if pending %} ({{ pending }} pending){% endif %}</a>
+  <span class="info">SQL: SQLite &middot; NoSQL: {{ nosql_label }} &middot; replication: {{ 'synchronous' if mode == 'sync' else 'asynchronous' }}</span>
+</header>
+<main>
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ cat }}">{{ msg }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,5 @@
+__pycache__/
+*.db
+nosql_database.json
+venv/
+.venv/

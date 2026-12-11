@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Add a record</h2>
+<form method="post" class="card" style="max-width:800px">
+  <div class="fields">
+  {% for name, t in columns %}
+    <div><label class="f">{{ name }} ({{ t|lower }})</label>
+    <input name="{{ name }}" value="{{ values.get(name, '') }}"></div>
+  {% endfor %}
+  </div>
+  <label class="f">Store in</label>
+  <select name="target">
+    <option value="SQL">SQL database only</option>
+    <option value="NoSQL">NoSQL database only</option>
+    <option value="both">Both databases (replicated)</option>
+  </select>
+  <p><button>Add</button></p>
+</form>
+{% endblock %}

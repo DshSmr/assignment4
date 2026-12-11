@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="get" style="margin-bottom:12px">
+  <select name="scope">
+    <option value="all" {{ 'selected' if scope == 'all' }}>All data (both databases)</option>
+    <option value="sql" {{ 'selected' if scope == 'sql' }}>SQL database only</option>
+    <option value="nosql" {{ 'selected' if scope == 'nosql' }}>NoSQL database only</option>
+  </select>
+  <select name="field">
+    <option value="">Any column</option>
+    <option value="rec_id" {{ 'selected' if field == 'rec_id' }}>rec_id</option>
+    {% for name, t in columns %}<option value="{{ name }}" {{ 'selected' if field == name }}>{{ name }}</option>{% endfor %}
+  </select>
+  <input name="q" value="{{ q }}" placeholder="Search text..." size="30" autofocus>
+  <label><input type="checkbox" name="allcols" value="1" {{ 'checked' if all_cols }}> all columns</label>
+  <button>Search</button>
+</form>
+<p class="stats">
+  <span>Records in total: <b>{{ counts.total }}</b></span>
+  <span>SQL only: <b>{{ counts.sql_only }}</b></span>
+  <span>NoSQL only: <b>{{ counts.nosql_only }}</b></span>
+  <span>In both: <b>{{ counts.both }}</b></span>
+  <span>Found: <b>{{ found }}</b>{% if found > rows|length %} (showing first {{ rows|length }}){% endif %}</span>
+</p>
+<div style="overflow-x:auto"><table>
+  <tr><th>rec_id</th><th>Stored in</th>{% for name, t in shown_cols %}<th>{{ name }}</th>{% endfor %}<th>Version</th><th></th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.rec_id }}</td>
+    <td><span class="badge {{ r.source }}">{{ r.source }}</span>
+      {% if not r.in_sync %}<br><span class="warn">copies differ</span>{% endif %}</td>
+    {% for name, t in shown_cols %}<td>{{ '' if r[name] is none else r[name] }}</td>{% endfor %}
+    <td>{{ r.rec_version }}</td>
+    <td><a href="{{ url_for('record', rec_id=r.rec_id) }}">open / edit</a></td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% endblock %}
