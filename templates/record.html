@@ -19,8 +19,8 @@
           <input name="{{ name }}" value="{{ '' if rec[name] is none else rec[name] }}"></div>
         {% endfor %}
         </div>
-        <p style="font-size:13px;color:#555">version {{ rec.rec_version }} &middot; changed {{ rec.rec_updated }}
-          &middot; {{ 'replicated (shared)' if rec.rec_shared else 'not replicated' }}</p>
+        <p style="font-size:13px;color:#555">version {{ rec.rec_version }} | changed {{ rec.rec_updated }}
+          | {{ 'replicated (shared)' if rec.rec_shared else 'not replicated' }}</p>
         <button>Save in {{ db }}</button>
       </form>
       <p>

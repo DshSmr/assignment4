@@ -35,7 +35,7 @@
   <a href="{{ url_for('search') }}">Search</a>
   <a href="{{ url_for('add') }}">Add record</a>
   <a href="{{ url_for('replication') }}">Replication{% if pending %} ({{ pending }} pending){% endif %}</a>
-  <span class="info">SQL: SQLite &middot; NoSQL: {{ nosql_label }} &middot; replication: {{ 'synchronous' if mode == 'sync' else 'asynchronous' }}</span>
+  <span class="info">SQL: SQLite | NoSQL: {{ nosql_label }} | replication: {{ 'synchronous' if mode == 'sync' else 'asynchronous' }}</span>
 </header>
 <main>
   {% for cat, msg in get_flashed_messages(with_categories=true) %}

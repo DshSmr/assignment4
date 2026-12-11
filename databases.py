@@ -206,7 +206,7 @@ def _matches(doc, text, fields):
 
 class MongoStore:
     name = "NoSQL"
-    label = "MongoDB (NoSQL)"
+    label = "MongoDB"
 
     def __init__(self, uri=config.MONGO_URI, db=config.MONGO_DB):
         from pymongo import MongoClient
@@ -277,7 +277,7 @@ class MongoStore:
 
 class TinyStore:
     name = "NoSQL"
-    label = "TinyDB (NoSQL, JSON file)"
+    label = "TinyDB (JSON file)"
 
     def __init__(self, path=config.TINYDB_FILE):
         from tinydb import TinyDB
